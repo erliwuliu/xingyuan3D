@@ -1,0 +1,4 @@
+# 本地 `wrangler pages dev dist` 时使用（不要提交真实密钥）
+LLM_BASE_URL=https://api.modelarts-maas.com/v2
+LLM_API_KEY=your-api-key
+LLM_MODEL=glm-5.2
