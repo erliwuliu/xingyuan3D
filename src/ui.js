@@ -467,7 +467,7 @@ export class ObservatoryUI {
     this.hideInterior();
     this.hero.classList.remove('is-minimized');
     this.root.querySelector('#panel-close').classList.remove('visible');
-    this.detailPanel.classList.toggle('mobile-visible', mode === 'solar' && window.innerWidth <= 650 && this.selectedId !== 'solar-overview');
+    if (window.innerWidth <= 650) this.detailPanel.classList.remove('mobile-visible');
     if (mode === 'galaxy') {
       this.selectedId = 'galaxy';
       this.setHero({ name: '银河系', en: 'MILKY WAY GALAXY', description: '在千亿颗恒星之间，寻找我们的坐标。拖拽旋转银河，滚轮缩放视野，或直接进入太阳系，开启一场近距离的行星探索。' }, { root: '本星系群', eyebrow: 'INTERSTELLAR OBSERVATORY / 01', action: '进入太阳系', meta: '<span>SBbc SPIRAL</span><i></i><span>100,000 LY</span><i></i><span>13.6 GYR</span>' });
@@ -524,7 +524,7 @@ export class ObservatoryUI {
     else if (body.id !== 'galaxy') action = '定位观察';
     this.root.querySelector('#panel-action span').textContent = action;
     this.root.querySelector('#panel-close').classList.toggle('visible', body.id !== 'galaxy' && body.id !== 'solar-overview');
-    if (window.innerWidth <= 650) this.detailPanel.classList.toggle('mobile-visible', this.mode === 'solar' || body.id !== 'galaxy');
+    if (window.innerWidth <= 650) this.detailPanel.classList.toggle('mobile-visible', body.id !== 'galaxy' && body.id !== 'solar-overview');
     const interiorButton = this.root.querySelector('#interior-toggle');
     const interiorAvailable = this.mode === 'solar' && (this.interiorMode || ALL_BODIES.some((item) => item.id === body.id));
     interiorButton.hidden = !interiorAvailable;

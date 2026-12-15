@@ -1,0 +1,20 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+# 前端固定请求同源 /api/describe，这里转给 Netlify Function
+[[redirects]]
+  from = "/api/describe"
+  to = "/.netlify/functions/describe"
+  status = 200
+  force = true
+
+# SPA 回退（静态资源存在时优先直接返回）
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
