@@ -1,0 +1,62 @@
+[
+  {
+    "id": "9349616de13047a3b5e25ac66f11ce6d",
+    "userID": "hid_g5orjfgcs6h83h0",
+    "domainID": "hid_g5orjfgcs6h83h0",
+    "type": "Language preference",
+    "content": "prefers Chinese for interaction",
+    "remark": "new",
+    "namespace": "DevMate",
+    "createTime": "2026-12-14T07:45:08.042Z",
+    "updateTime": "2026-12-14T07:45:08.042Z",
+    "isDeleted": false
+  },
+  {
+    "id": "b700a6e87e934502a5fb03afb1e3b6cc",
+    "userID": "hid_g5orjfgcs6h83h0",
+    "domainID": "hid_g5orjfgcs6h83h0",
+    "type": "Styling scheme",
+    "content": "prefers accurate color control and official scientific color/parameter data, not arbitrary colors, applied consistently across planets",
+    "remark": "new",
+    "namespace": "DevMate",
+    "createTime": "2026-12-14T07:45:08.059Z",
+    "updateTime": "2026-12-14T07:45:08.059Z",
+    "isDeleted": false
+  },
+  {
+    "id": "db30c3ab91c1446fa81766ae60304e79",
+    "userID": "hid_g5orjfgcs6h83h0",
+    "domainID": "hid_g5orjfgcs6h83h0",
+    "type": "Styling scheme",
+    "content": "prefers Earth's layer-by-layer outward peeling effect as a reference for other planets",
+    "remark": "new",
+    "namespace": "DevMate",
+    "createTime": "2026-12-14T07:45:08.062Z",
+    "updateTime": "2026-12-14T07:45:08.062Z",
+    "isDeleted": false
+  },
+  {
+    "id": "f035201366ab4b5aa9a3e3356426c7a2",
+    "userID": "hid_g5orjfgcs6h83h0",
+    "domainID": "hid_g5orjfgcs6h83h0",
+    "type": "Styling scheme",
+    "content": "prefers adequate lighting for Charon, not too dark to see",
+    "remark": "new",
+    "namespace": "DevMate",
+    "createTime": "2026-12-14T07:45:08.064Z",
+    "updateTime": "2026-12-14T07:45:08.064Z",
+    "isDeleted": false
+  },
+  {
+    "id": "96829c9974e24819a989b9a8d271e666",
+    "userID": "hid_g5orjfgcs6h83h0",
+    "domainID": "hid_g5orjfgcs6h83h0",
+    "type": "Explanation preference",
+    "content": "When asking about platform capabilities, requests example code.",
+    "remark": "new",
+    "namespace": "DevMate",
+    "createTime": "2026-12-14T14:43:41.465Z",
+    "updateTime": "2026-12-14T14:43:41.465Z",
+    "isDeleted": false
+  }
+]

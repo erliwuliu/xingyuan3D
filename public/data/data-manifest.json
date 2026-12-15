@@ -1,0 +1,22 @@
+{
+  "earthquakes": {
+    "file": "usgs_1975_2025_7335.geojson",
+    "source": "USGS FDSN Event Web Service",
+    "period": "1975-01-01/2025-12-31",
+    "minMagnitude": "2.6",
+    "selection": "magnitude-ranked snapshot of 7,335 real events",
+    "count": 7335,
+    "sha256": "ffd29eb099b07156187e6eaaa827f20a35d530c529fbbb703ef84745f2eea69d",
+    "minSelectedMagnitude": 5.9,
+    "maxSelectedMagnitude": 9.1
+  },
+  "plateBoundaries": {
+    "file": "PB2002_boundaries.geojson",
+    "source": "Bird 2003 PB2002",
+    "count": 241
+  },
+  "platePolygons": {
+    "file": "PB2002_plates.geojson",
+    "count": 54
+  }
+}
