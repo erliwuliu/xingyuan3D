@@ -366,7 +366,7 @@ svg { width: 18px; height: 18px; stroke-width: 1.6; }
   .primary-button { min-height: 37px; font-size: 10px; }
   .mode-switch { top: auto; bottom: 197px; }
   .mode-button { padding: 6px 11px; font-size: 9px; }
-  .detail-panel { top: auto; left: 12px; right: 12px; bottom: 92px; width: auto; max-height: calc(100vh - 172px); min-height: 0; padding: 12px 15px 13px; transform: translateY(8px); opacity: 0; visibility: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; scrollbar-width: thin; z-index: 35; background: linear-gradient(145deg, rgba(17, 22, 30, 0.95), rgba(8, 11, 17, 0.9)); box-shadow: 0 22px 60px rgba(0, 0, 0, 0.45); }
+  .detail-panel { top: auto; left: 12px; right: 12px; bottom: 92px; width: auto; max-height: calc(100vh - 172px); min-height: 0; padding: 12px 15px 13px; transform: translateY(8px); opacity: 0; visibility: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; scrollbar-width: thin; z-index: 35; background: linear-gradient(145deg, rgba(17, 22, 30, 0.95), rgba(8, 11, 17, 0.9)); box-shadow: 0 22px 60px rgba(0, 0, 0, 0.45); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .detail-panel.mobile-visible { transform: none; opacity: 1; visibility: visible; }
   .panel-overline { padding-bottom: 7px; }
   .panel-overline .ptool { width: 30px; height: 30px; }

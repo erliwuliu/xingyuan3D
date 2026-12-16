@@ -697,6 +697,20 @@ export class CrustScene {
     return label;
   }
 
+  // 控制台收起/展开时轻微推近或拉远，让 3D 视图铺满可用空间。
+  zoomBy(factor = 1) {
+    if (!this.camera || !this.controls || this.cameraTween) return;
+    const offset = this.camera.position.clone().sub(this.controls.target);
+    const distance = offset.length();
+    if (!Number.isFinite(distance) || distance < 1e-4) return;
+    const min = Number.isFinite(this.controls.minDistance) ? this.controls.minDistance : 0.1;
+    const max = Number.isFinite(this.controls.maxDistance) ? this.controls.maxDistance : 100;
+    const next = THREE.MathUtils.clamp(distance / factor, min, max);
+    offset.setLength(next);
+    this.camera.position.copy(this.controls.target).add(offset);
+    this.controls.update();
+  }
+
   setView(view, immediate = false) {
     if (!['globe', 'cutaway', 'plates', 'section'].includes(view)) return;
     this.view = view;

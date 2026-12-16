@@ -24,6 +24,25 @@ function writeSse(res, obj) {
   res.write(`data: ${JSON.stringify(obj)}\n\n`);
 }
 
+// 拼接最终 Chat Completions 地址：允许填 Base URL、带 /v1，或直接填完整端点；
+// 已经以 /chat/completions 结尾时不再重复拼接（避免 /v1/chat/completions/chat/completions）。
+export function buildChatUrl(baseUrl) {
+  const base = String(baseUrl || '').trim().replace(/\/+$/, '');
+  if (!base) return '';
+  if (/\/chat\/completions$/i.test(base)) return base;
+  return `${base}/chat/completions`;
+}
+
+export function buildChatBody(payload, model, maxTokens = 200) {
+  return {
+    model,
+    messages: buildMessages(payload),
+    temperature: 0.9,
+    max_tokens: maxTokens,
+    stream: true,
+  };
+}
+
 export function createLLMHandler(env = process.env) {
   return async function handler(req, res) {
     if (req.method !== 'POST') {
@@ -54,24 +73,26 @@ export function createLLMHandler(env = process.env) {
       const timer = setTimeout(() => controller.abort(), 20000);
       try {
         const payload = JSON.parse(raw || '{}');
-        const upstream = await fetch(`${baseUrl.replace(/\/+$/, '')}/chat/completions`, {
+        const url = buildChatUrl(baseUrl);
+        const body = buildChatBody(payload, model);
+        console.log(`[llm] POST ${url} model=${model} stream=true`);
+        if (String(env.LLM_DEBUG || '').trim() === '1') {
+          console.log('[llm] request body:', JSON.stringify(body));
+        }
+        const upstream = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
-          body: JSON.stringify({
-            model,
-            messages: buildMessages(payload),
-            temperature: 0.9,
-            max_tokens: 240,
-            stream: true,
-          }),
+          body: JSON.stringify(body),
           signal: controller.signal,
         });
 
         if (!upstream.ok || !upstream.body) {
+          const detail = await upstream.text().catch(() => '');
+          console.error(`[llm] upstream ${upstream.status} @ ${url}: ${detail.slice(0, 800)}`);
           clearTimeout(timer);
           res.statusCode = 200;
           res.setHeader('Content-Type', 'application/json; charset=utf-8');
-          res.end(JSON.stringify({ text: null, error: `upstream_${upstream.status}` }));
+          res.end(JSON.stringify({ text: null, error: `upstream_${upstream.status}`, detail: detail.slice(0, 400) }));
           return;
         }
 

@@ -44,6 +44,17 @@ const pointer = new THREE.Vector2();
 let pointerStart = { x: 0, y: 0 };
 let lastDateUpdate = 0;
 
+// 分场景的曝光/辉光：银河全景略压暗（尤其银心与支臂），太阳系保持原来的观感。
+const BASE_LOOK = { strength: 0.64, radius: 0.62, threshold: 0.38, exposure: 1.13 };
+const GALAXY_LOOK = { strength: 0.44, radius: 0.46, threshold: 0.6, exposure: 0.92 };
+function applySceneLook(look) {
+  if (!bloomPass || !renderer) return;
+  bloomPass.strength = look.strength;
+  bloomPass.radius = look.radius;
+  bloomPass.threshold = look.threshold;
+  renderer.toneMappingExposure = look.exposure;
+}
+
 const ui = new ObservatoryUI(document.querySelector('#app'), {
   onHome: () => changeMode('galaxy'),
   onModeChange: (mode) => changeMode(mode),
@@ -176,7 +187,10 @@ function changeMode(mode, afterTransition) {
     position: destination,
     target,
     duration: 1900,
-    onMid: () => applySceneVisibility(mode),
+    onMid: () => {
+      applySceneVisibility(mode);
+      applySceneLook(mode === 'galaxy' ? GALAXY_LOOK : BASE_LOOK);
+    },
     onComplete: () => {
       controls.minDistance = mode === 'galaxy' ? 7 : 0.45;
       controls.maxDistance = mode === 'galaxy' ? 175 : 125;
@@ -198,6 +212,7 @@ function enterSolarCinematic(focusId, afterTransition) {
       sceneFade(true);
       window.setTimeout(() => {
         applySceneVisibility('solar');
+        applySceneLook(BASE_LOOK);
         controls.minDistance = 0.45;
         controls.maxDistance = 125;
         const home = defaultCameraPosition('solar');
@@ -610,6 +625,7 @@ async function init() {
   });
 
   applySceneVisibility('galaxy');
+  applySceneLook(GALAXY_LOOK);
   state.ready = true;
   syncPlaybackUI();
   bindSceneEvents();

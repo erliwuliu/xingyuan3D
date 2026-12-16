@@ -27,7 +27,34 @@ function json(data) {
   });
 }
 
+// 防重复拼接：支持 Base URL、带 /v1，或直接填完整 /chat/completions 端点。
+function buildChatUrl(baseUrl) {
+  const base = String(baseUrl || '').trim().replace(/\/+$/, '');
+  if (!base) return '';
+  if (/\/chat\/completions$/i.test(base)) return base;
+  return `${base}/chat/completions`;
+}
+
+function buildChatBody(payload, model) {
+  return {
+    model,
+    messages: buildMessages(payload),
+    temperature: 0.9,
+    max_tokens: 200,
+    stream: true,
+  };
+}
+
 export default async function handler(request) {
+  const env = process.env;
+  const baseUrl = env.LLM_BASE_URL || env.MAAS_BASE_URL || '';
+  const apiKey = env.LLM_API_KEY || env.MAAS_API_KEY || '';
+  const model = env.LLM_MODEL || env.MAAS_MODEL || '';
+
+  // 浏览器打开该函数的 GET 地址可查看最终请求 URL（不含 Key），便于核对 /v1 是否重复。
+  if (request.method === 'GET') {
+    return json({ ok: true, url: buildChatUrl(baseUrl), model, hasKey: !!apiKey });
+  }
   if (request.method !== 'POST') {
     return new Response(JSON.stringify({ text: null, error: 'method_not_allowed' }), {
       status: 405,
@@ -35,10 +62,6 @@ export default async function handler(request) {
     });
   }
 
-  const env = process.env;
-  const baseUrl = env.LLM_BASE_URL || env.MAAS_BASE_URL || '';
-  const apiKey = env.LLM_API_KEY || env.MAAS_API_KEY || '';
-  const model = env.LLM_MODEL || env.MAAS_MODEL || '';
   if (!baseUrl || !apiKey || !model) {
     return json({ text: null, error: 'llm_not_configured' });
   }
@@ -50,27 +73,30 @@ export default async function handler(request) {
   const timer = setTimeout(() => controller.abort(), 9000); // 留出余量，Netlify 免费函数约 10s 超时
 
   let upstream;
+  const url = buildChatUrl(baseUrl);
+  const body = buildChatBody(payload, model);
+  console.log(`[llm] POST ${url} model=${model} stream=true`);
+  if (String(env.LLM_DEBUG || '').trim() === '1') {
+    console.log('[llm] request body:', JSON.stringify(body));
+  }
   try {
-    upstream = await fetch(`${baseUrl.replace(/\/+$/, '')}/chat/completions`, {
+    upstream = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
-      body: JSON.stringify({
-        model,
-        messages: buildMessages(payload),
-        temperature: 0.9,
-        max_tokens: 200,
-        stream: true,
-      }),
+      body: JSON.stringify(body),
       signal: controller.signal,
     });
-  } catch {
+  } catch (error) {
     clearTimeout(timer);
-    return json({ text: null, error: 'proxy_error' });
+    console.error(`[llm] request failed @ ${url}: ${error?.message || error}`);
+    return json({ text: null, error: 'proxy_error', detail: String(error?.message || error).slice(0, 300) });
   }
 
   if (!upstream.ok || !upstream.body) {
+    const detail = await upstream.text().catch(() => '');
+    console.error(`[llm] upstream ${upstream.status} @ ${url}: ${detail.slice(0, 800)}`);
     clearTimeout(timer);
-    return json({ text: null, error: `upstream_${upstream.status}` });
+    return json({ text: null, error: `upstream_${upstream.status}`, detail: detail.slice(0, 400) });
   }
 
   const { readable, writable } = new TransformStream();

@@ -149,7 +149,8 @@ export class Galaxy {
       else if (mix < 0.78) color = blue.clone().lerp(violet, (mix - 0.45) * 2.2);
       else if (mix < 0.9) color = warm.clone().lerp(white, mix);
       else color = pink.clone().lerp(white, Math.random() * 0.4);
-      color.multiplyScalar(0.52 + Math.random() * 0.85);
+      const dim = i < 11000 ? 0.58 : (radius < 14 ? 0.78 : 1);
+      color.multiplyScalar((0.52 + Math.random() * 0.85) * dim);
       colors.push(color.r, color.g, color.b);
       sizes.push(Math.random() < 0.012 ? 2.8 + Math.random() * 2.8 : 0.35 + Math.random() * 1.25);
       phases.push(Math.random());
@@ -191,10 +192,10 @@ export class Galaxy {
 
   buildCore() {
     const glow = new THREE.Sprite(new THREE.SpriteMaterial({
-      map: createGlowTexture(), color: 0xffc58d, transparent: true, opacity: 0.42,
+      map: createGlowTexture(), color: 0xffc58d, transparent: true, opacity: 0.24,
       blending: THREE.AdditiveBlending, depthWrite: false,
     }));
-    glow.scale.set(22, 22, 1);
+    glow.scale.set(18, 18, 1);
     this.group.add(glow);
     this.coreGlow = glow;
 
@@ -337,10 +338,10 @@ export class Galaxy {
     if (this.dust) this.dust.rotation.y += delta * 0.0011;
     this.materials.forEach((material) => { material.uniforms.uTime.value = this.elapsed; });
     if (this.coreGlow) {
-      const base = this.activeRegion ? 9 : 22;
+      const base = this.activeRegion ? 8 : 18;
       const corePulse = base * (1 + Math.sin(this.elapsed * 0.72) * 0.055);
       this.coreGlow.scale.set(corePulse, corePulse, 1);
-      this.coreGlow.material.opacity = (this.activeRegion ? 0.24 : 0.4) + Math.sin(this.elapsed * 0.5) * 0.045;
+      this.coreGlow.material.opacity = (this.activeRegion ? 0.14 : 0.22) + Math.sin(this.elapsed * 0.5) * 0.026;
     }
     const solar = this.markers.get('solar');
     if (solar) {

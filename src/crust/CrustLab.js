@@ -1,6 +1,7 @@
 import {
   createIcons, X, Play, Pause, RotateCcw, MousePointer2, Tag, Move3d, Layers3,
   Map, Activity, Database, ScanLine, ChevronRight, CircleDot, Info, Crosshair,
+  ChevronUp, ChevronDown,
 } from 'lucide';
 import './crustLab.css';
 import { CrustScene } from './CrustScene.js';
@@ -10,6 +11,7 @@ import { getLayersForBody } from './earthLayers.js';
 const ICONS = {
   X, Play, Pause, RotateCcw, MousePointer2, Tag, Move3d, Layers3,
   Map, Activity, Database, ScanLine, ChevronRight, CircleDot, Info, Crosshair,
+  ChevronUp, ChevronDown,
 };
 
 const VIEWS = [
@@ -106,7 +108,11 @@ export class CrustLab {
       <aside class="cl-console" id="cl-console" aria-label="地壳控制台">
         <div class="cl-console-head">
           <div><span class="cl-console-overline">CONTROL DECK</span><h2>剖面控制台</h2></div>
-          <span class="cl-console-status"><i></i>LIVE</span>
+          <div class="cl-console-actions">
+            <span class="cl-console-status"><i></i>LIVE</span>
+            <div class="cl-console-grip" id="cl-console-resizer" title="拖动调整控制台高度" aria-hidden="true"><i></i><i></i><i></i></div>
+            <button class="cl-console-toggle" id="cl-console-toggle" title="收起控制台" aria-label="收起控制台" aria-expanded="true"><i data-lucide="chevron-up"></i></button>
+          </div>
         </div>
 
         <section class="cl-section cl-view-section">
@@ -196,6 +202,9 @@ export class CrustLab {
     this.timecode = $('#cl-timecode');
     this.playButton = $('#cl-play');
     this.labelsToggle = $('#cl-labels-toggle');
+    this.consoleEl = $('#cl-console');
+    this.consoleToggle = $('#cl-console-toggle');
+    this.consoleResizer = $('#cl-console-resizer');
   }
 
   bindEvents() {
@@ -208,6 +217,10 @@ export class CrustLab {
     this.root.querySelector('#cl-play').addEventListener('click', () => this.togglePlayback());
     this.root.querySelector('#cl-reset').addEventListener('click', () => this.reset());
     this.root.querySelector('#cl-labels-toggle').addEventListener('click', () => this.toggleLabels());
+    this.consoleToggle?.addEventListener('click', () => {
+      this.setConsoleCollapsed(!this.consoleEl.classList.contains('cl-collapsed'));
+    });
+    this.bindConsoleResize();
     this.openingRange.addEventListener('input', () => {
       this.pausePlayback();
       const value = Number(this.openingRange.value);
@@ -342,6 +355,74 @@ export class CrustLab {
       this.showToast('真实数据加载失败，未使用任何替代或伪造数据');
       this.hideLoading();
     }
+  }
+
+  bindConsoleResize() {
+    const panel = this.consoleEl;
+    const handle = this.consoleResizer;
+    if (!panel || !handle) return;
+    let dragging = false;
+    let startY = 0;
+    let startHeight = 0;
+    let bottomAnchored = false;
+    const onMove = (event) => {
+      if (!dragging) return;
+      const maxHeight = Math.min(window.innerHeight * 0.6, window.innerHeight - 150);
+      const delta = event.clientY - startY;
+      const next = bottomAnchored ? startHeight - delta : startHeight + delta;
+      const height = Math.max(150, Math.min(maxHeight, next));
+      panel.style.height = `${height}px`;
+      panel.style.maxHeight = '60vh';
+    };
+    const endDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+      document.body.classList.remove('cl-resizing');
+      document.removeEventListener('pointermove', onMove);
+      document.removeEventListener('pointerup', endDrag);
+    };
+    handle.addEventListener('pointerdown', (event) => {
+      if (panel.classList.contains('cl-collapsed')) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const rect = panel.getBoundingClientRect();
+      dragging = true;
+      startY = event.clientY;
+      startHeight = rect.height;
+      bottomAnchored = window.innerWidth <= 650;
+      document.body.classList.add('cl-resizing');
+      document.addEventListener('pointermove', onMove);
+      document.addEventListener('pointerup', endDrag);
+    });
+  }
+
+  setConsoleCollapsed(collapsed) {
+    const panel = this.consoleEl;
+    const toggle = this.consoleToggle;
+    if (!panel || !toggle) return;
+    if (collapsed) {
+      this._consoleRestoreHeight = panel.getBoundingClientRect().height;
+      panel.classList.add('cl-collapsed');
+      panel.style.height = '';
+      panel.style.maxHeight = '';
+      toggle.innerHTML = '<i data-lucide="chevron-down"></i>';
+      toggle.title = '展开控制台';
+      toggle.setAttribute('aria-expanded', 'false');
+      // 控制台收起后，把 3D 视图推近一些，让球体铺满可用空间。
+      this.scene.zoomBy?.(1.18);
+    } else {
+      panel.classList.remove('cl-collapsed');
+      const restore = this._consoleRestoreHeight
+        ? Math.min(this._consoleRestoreHeight, window.innerHeight * 0.6)
+        : 0;
+      if (restore) panel.style.height = `${restore}px`;
+      toggle.innerHTML = '<i data-lucide="chevron-up"></i>';
+      toggle.title = '收起控制台';
+      toggle.setAttribute('aria-expanded', 'true');
+      this.scene.zoomBy?.(1 / 1.18);
+    }
+    this.refreshIcons();
+    requestAnimationFrame(() => this.scene.resize());
   }
 
   renderTitle(body) {

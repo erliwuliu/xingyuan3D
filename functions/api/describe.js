@@ -27,6 +27,24 @@ function json(data, status = 200) {
   });
 }
 
+// 防重复拼接：支持 Base URL、带 /v1，或直接填完整 /chat/completions 端点。
+function buildChatUrl(baseUrl) {
+  const base = String(baseUrl || '').trim().replace(/\/+$/, '');
+  if (!base) return '';
+  if (/\/chat\/completions$/i.test(base)) return base;
+  return `${base}/chat/completions`;
+}
+
+function buildChatBody(payload, model) {
+  return {
+    model,
+    messages: buildMessages(payload),
+    temperature: 0.9,
+    max_tokens: 200,
+    stream: true,
+  };
+}
+
 export async function onRequestPost({ request, env }) {
   const baseUrl = env.LLM_BASE_URL || env.MAAS_BASE_URL || '';
   const apiKey = env.LLM_API_KEY || env.MAAS_API_KEY || '';
@@ -41,28 +59,32 @@ export async function onRequestPost({ request, env }) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 20000);
 
+  const url = buildChatUrl(baseUrl);
+  const body = buildChatBody(payload, model);
+  console.log(`[llm] POST ${url} model=${model} stream=true`);
+  if (String(env.LLM_DEBUG || '').trim() === '1') {
+    console.log('[llm] request body:', JSON.stringify(body));
+  }
+
   let upstream;
   try {
-    upstream = await fetch(`${baseUrl.replace(/\/+$/, '')}/chat/completions`, {
+    upstream = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
-      body: JSON.stringify({
-        model,
-        messages: buildMessages(payload),
-        temperature: 0.9,
-        max_tokens: 240,
-        stream: true,
-      }),
+      body: JSON.stringify(body),
       signal: controller.signal,
     });
   } catch (error) {
     clearTimeout(timer);
-    return json({ text: null, error: 'proxy_error' });
+    console.error(`[llm] request failed @ ${url}: ${error?.message || error}`);
+    return json({ text: null, error: 'proxy_error', detail: String(error?.message || error).slice(0, 300) });
   }
 
   if (!upstream.ok || !upstream.body) {
+    const detail = await upstream.text().catch(() => '');
+    console.error(`[llm] upstream ${upstream.status} @ ${url}: ${detail.slice(0, 800)}`);
     clearTimeout(timer);
-    return json({ text: null, error: `upstream_${upstream.status}` });
+    return json({ text: null, error: `upstream_${upstream.status}`, detail: detail.slice(0, 400) });
   }
 
   const { readable, writable } = new TransformStream();
@@ -114,6 +136,12 @@ export async function onRequestPost({ request, env }) {
   });
 }
 
-export async function onRequestGet() {
-  return json({ ok: true, endpoint: '/api/describe', method: 'POST' });
+export async function onRequestGet({ env }) {
+  const baseUrl = env.LLM_BASE_URL || env.MAAS_BASE_URL || '';
+  return json({
+    ok: true,
+    url: buildChatUrl(baseUrl),
+    model: env.LLM_MODEL || env.MAAS_MODEL || '',
+    hasKey: !!(env.LLM_API_KEY || env.MAAS_API_KEY),
+  });
 }

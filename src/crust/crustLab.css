@@ -292,3 +292,38 @@
 @media (prefers-reduced-motion: reduce) {
   .crust-lab *, .crust-lab *::before, .crust-lab *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
 }
+
+/* ===== 控制台：折叠 / 高度调节 ===== */
+.cl-console { max-height: 60vh; }
+.cl-console-actions { display: flex; align-items: center; gap: 7px; }
+.cl-console-grip { width: 18px; height: 26px; display: grid; gap: 3px; place-content: center; cursor: ns-resize; touch-action: none; opacity: .65; }
+.cl-console-grip i { display: block; width: 12px; height: 1px; border-radius: 1px; background: rgba(47, 117, 181, .5); }
+.cl-console-grip:hover { opacity: 1; }
+.cl-console-toggle { width: 26px; height: 26px; display: grid; place-items: center; border: 1px solid rgba(24, 65, 93, .12); border-radius: 7px; background: rgba(255, 255, 255, .35); color: #3f6d8c; cursor: pointer; }
+.cl-console-toggle:hover { background: rgba(255, 255, 255, .65); border-color: rgba(47, 117, 181, .3); }
+.cl-console-toggle svg { width: 14px; height: 14px; }
+.cl-console.cl-collapsed { height: auto !important; max-height: none !important; overflow: visible; padding-bottom: 13px; }
+.cl-console.cl-collapsed .cl-section,
+.cl-console.cl-collapsed .cl-console-foot,
+.cl-console.cl-collapsed .cl-console-grip { display: none; }
+.cl-console.cl-collapsed .cl-console-head { padding-bottom: 0; }
+body.cl-resizing { cursor: ns-resize; user-select: none; }
+body.cl-resizing * { cursor: ns-resize !important; }
+@media (max-width: 650px) {
+  .cl-console { height: 225px; max-height: 60vh; }
+
+  /* 手机端稳定性：覆盖在持续重绘的 WebGL 画布上的面板关闭 backdrop-filter，
+     改用高不透明度实底，避免剥离动画时玻璃层反复采样造成屏闪。 */
+  .cl-console,
+  .cl-bottom,
+  .cl-layer-card,
+  .cl-header,
+  .cl-loading {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .cl-console { background: linear-gradient(135deg, rgba(255, 252, 245, .985), rgba(250, 246, 236, .97)); }
+  .cl-bottom { background: linear-gradient(135deg, rgba(255, 255, 255, .985), rgba(251, 247, 239, .97)); }
+  .cl-layer-card { background: linear-gradient(145deg, rgba(255, 255, 255, .985), rgba(251, 247, 239, .97)); }
+  .cl-header { background: rgba(250, 249, 244, .96); }
+}
